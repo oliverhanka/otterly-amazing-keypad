@@ -57,5 +57,4 @@ fi
 sync || true
 echo
 echo "==> Done. The board reboots automatically into the Vial firmware."
-echo "    Simple configurator: http://localhost:8080  (or: make web)"
-echo "    Full configurator:   https://vial.rocks"
+echo "    Configurator:        https://ipo.rocks"

@@ -13,11 +13,11 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 VENV="$ROOT/scripts/.venv"
 
-if [ ! -x "$VENV/bin/python" ]; then
-    echo "==> Setting up flashing environment (pyserial)..."
-    python3 -m venv "$VENV"
+if [ ! -x "$VENV/bin/python" ] || ! "$VENV/bin/python" -c "import serial, hid" >/dev/null 2>&1; then
+    echo "==> Setting up flashing environment (pyserial, hid)..."
+    [ -x "$VENV/bin/python" ] || python3 -m venv "$VENV"
     "$VENV/bin/pip" install --quiet --upgrade pip
-    "$VENV/bin/pip" install --quiet pyserial
+    "$VENV/bin/pip" install --quiet pyserial hid
 fi
 
 export PYTHONUNBUFFERED=1

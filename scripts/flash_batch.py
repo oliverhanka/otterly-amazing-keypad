@@ -21,6 +21,7 @@ import subprocess
 import sys
 import time
 
+import hid
 import serial
 from serial.tools import list_ports
 
@@ -98,6 +99,81 @@ def reset_to_bootloader(port: str) -> None:
     s.rts = False
     time.sleep(0.2)
     s.close()
+
+
+# ---------------------------------------------------------------- lighting ---
+# Default LED: pulsing (breathing), HSV 4/255/255 = RGB 255:24:0.
+DEFAULT_MODE = 6          # VialRGB effect: breathing
+DEFAULT_SPEED = 127
+DEFAULT_HUE = 4
+DEFAULT_SAT = 255
+DEFAULT_VAL = 255
+
+
+def find_raw_hid() -> dict | None:
+    for d in hid.enumerate():
+        if (
+            d.get("vendor_id") == OUR_VID
+            and d.get("usage_page") == 0xFF60
+            and d.get("usage") == 0x61
+        ):
+            return d
+    return None
+
+
+def wait_for_raw_hid(timeout: float = 20.0) -> dict | None:
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        d = find_raw_hid()
+        if d:
+            return d
+        time.sleep(POLL)
+    return None
+
+
+def configure_lighting() -> bool:
+    """Apply the default pulsing colour via the Vial raw-HID protocol."""
+    for attempt in range(1, 4):
+        d = wait_for_raw_hid(timeout=10)
+        if not d:
+            continue
+        try:
+            dev = hid.Device(path=d["path"])
+        except Exception as exc:
+            print(f"   Could not open raw HID: {exc}")
+            time.sleep(1)
+            continue
+
+        def send(data: list[int]) -> list[int]:
+            dev.write(bytes(data) + b"\0" * (32 - len(data)))
+            return list(dev.read(32, timeout=800) or [])
+
+        try:
+            # VIA id_lighting_set_value (0x07) / VialRGB set_mode (0x41)
+            send([0x07, 0x41, DEFAULT_MODE, 0x00, DEFAULT_SPEED,
+                  DEFAULT_HUE, DEFAULT_SAT, DEFAULT_VAL])
+            # VIA id_lighting_save (0x09)
+            send([0x09])
+            time.sleep(0.2)
+            resp = send([0x08, 0x41])
+        except Exception as exc:
+            print(f"   Lighting command failed: {exc}")
+            dev.close()
+            time.sleep(1)
+            continue
+        dev.close()
+
+        if (
+            len(resp) >= 8
+            and resp[2] == DEFAULT_MODE
+            and resp[5] == DEFAULT_HUE
+            and resp[6] == DEFAULT_SAT
+            and resp[7] == DEFAULT_VAL
+        ):
+            return True
+        print(f"   Lighting readback: {resp[:9]}")
+        time.sleep(1)
+    return False
 
 
 # ------------------------------------------------------------------- flash ---
@@ -255,9 +331,16 @@ def main() -> int:
             print("   Warning: the bootloader volume did not disappear.")
         time.sleep(1.0)
         print("   Keypad reboots into the Vial firmware.")
+
+        if configure_lighting():
+            print("   Default LED applied: pulsing, RGB 255:24:0.")
+        else:
+            print("   Warning: could not apply the default LED setting.")
+
         wait_for_unplug()
 
     print(f"\nDone: {flashed} keypad(s) flashed.")
+    print("Configurator: https://ipo.rocks")
     return 0
 
 

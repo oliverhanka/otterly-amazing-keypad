@@ -70,6 +70,7 @@ Plug in **one keypad at a time**. The script:
   reboots it into the RP2040 bootloader (1200-baud touch),
 * uses a keypad already in BOOTSEL mode directly,
 * copies the UF2, waits for the reboot, and asks for the next keypad,
+* applies the default LED setting (**pulsing, RGB 255:24:0**) via the Vial raw-HID protocol,
 * skips keypads that already run the Vial firmware,
 * keeps track of bootloader serial numbers to avoid flashing the same board twice.
 
