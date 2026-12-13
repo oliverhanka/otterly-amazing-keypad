@@ -3,8 +3,8 @@
 # Installs the web servers as launchd services so they survive reboots/logins.
 #
 #   rocks.ipo.web    (LaunchAgent)  -> http://localhost:8080
-#   rocks.ipo.http   (LaunchDaemon) -> http://ipo.rocks       (port 80)
-#   rocks.ipo.https  (LaunchDaemon) -> https://ipo.rocks      (port 443)
+#   rocks.ipo.http   (LaunchDaemon) -> http://ipo.click       (port 80)
+#   rocks.ipo.https  (LaunchDaemon) -> https://ipo.click      (port 443)
 #
 # Run: ./scripts/install-launchd.sh
 # The daemon part asks for admin rights (sudo).
@@ -15,7 +15,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 AGENT_LABEL="rocks.ipo.web"
 DAEMON_LABELS=("rocks.ipo.http" "rocks.ipo.https")
 CERT_DIR="$ROOT/.certs"
-HOST="ipo.rocks"
+HOST="ipo.click"
 
 # Fill __ROOT__, __UID__ and __GID__ in the plist templates.
 render() {
@@ -33,7 +33,7 @@ launchctl bootout "gui/$(id -u)/$AGENT_LABEL" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/$AGENT_LABEL.plist"
 echo "==> $AGENT_LABEL installed (http://localhost:8080)"
 
-# --- system daemons: ipo.rocks on 80 and 443 ---------------------------------
+# --- system daemons: ipo.click on 80 and 443 ---------------------------------
 if [ "$(id -u)" -eq 0 ]; then
     TARGET_USER="${SUDO_USER:-$(stat -f%Su /dev/console 2>/dev/null || true)}"
     if [ -z "$TARGET_USER" ] || [ "$TARGET_USER" = "root" ]; then

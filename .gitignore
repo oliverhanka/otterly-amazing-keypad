@@ -8,7 +8,7 @@ vial-qmk/
 *.bin
 .build/
 
-# Local HTTPS certificate for https://ipo.rocks
+# Local HTTPS certificate for https://ipo.click
 .certs/
 __pycache__/
 .DS_Store

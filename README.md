@@ -4,7 +4,7 @@ This repository turns the **Waveshare RP2040-Keyboard-3** into a fully
 re-programmable macropad called **OTterly amazing keypad**. Configuration
 happens in the browser, no software installation required:
 
-* Simple configurator (keys + LED colour): **<https://ipo.rocks>**
+* Simple configurator (keys + LED colour): **<https://ipo.click>**
 * Full configurator (layers, macros, effects): **<https://vial.rocks>**
 
 Both use WebHID, so use Chrome / Edge / Chromium.
@@ -104,23 +104,32 @@ Then open **<http://localhost:8080>** in Chrome or Edge and click **Connect**.
 
 The page shows the PwC logo and is branded **OTterly amazing keypad**.
 
-#### Serving at ipo.rocks
+#### Serving at ipo.click
 
-To map the name locally (adds `127.0.0.1 ipo.rocks` to `/etc/hosts`) and serve
+`ipo.click` is the public configurator. For production, upload the contents of
+`web/` to your web host (e.g. ALL-INKL.COM) and point the domain's DNS at it.
+HTTPS is required for WebHID.
+
+The scripts below are for **local development only**: they map `ipo.click` to
+`127.0.0.1` in `/etc/hosts`, which would override the public domain on this
+machine. Use `http://localhost:8080` for local testing instead if you host
+`ipo.click` publicly.
+
+To map the name locally (adds `127.0.0.1 ipo.click` to `/etc/hosts`) and serve
 the page — needs admin rights once:
 
 ```bash
-sudo ./scripts/serve-ipo.sh                 # https://ipo.rocks (port 443)
-sudo SCHEME=http ./scripts/serve-ipo.sh     # http://ipo.rocks  (port 80)
+sudo ./scripts/serve-ipo.sh                 # https://ipo.click (port 443)
+sudo SCHEME=http ./scripts/serve-ipo.sh     # http://ipo.click  (port 80)
 ```
 
 The HTTPS mode creates a self-signed certificate. Chrome upgrades typed
-hostnames to HTTPS, so **use <https://ipo.rocks>** — plain HTTP loads the
+hostnames to HTTPS, so **use <https://ipo.click>** — plain HTTP loads the
 page but cannot control the keyboard.
 
-> **WebHID needs a secure context.** Plain `http://ipo.rocks` is not secure,
+> **WebHID needs a secure context.** Plain `http://ipo.click` is not secure,
 > so the page loads but the **Connect** button cannot reach the keyboard.
-> The page shows a banner when this is the case. Use `https://ipo.rocks` or
+> The page shows a banner when this is the case. Use `https://ipo.click` or
 > `http://localhost:8080` for the working configurator.
 
 #### Keep the servers running across reboots
@@ -133,14 +142,14 @@ make services        # or: ./scripts/install-launchd.sh
 ```
 
 * `rocks.ipo.web` (LaunchAgent) — `http://localhost:8080`
-* `rocks.ipo.http` (LaunchDaemon) — `http://ipo.rocks` (port 80)
-* `rocks.ipo.https` (LaunchDaemon) — `https://ipo.rocks` (port 443)
+* `rocks.ipo.http` (LaunchDaemon) — `http://ipo.click` (port 80)
+* `rocks.ipo.https` (LaunchDaemon) — `https://ipo.click` (port 443)
 
 The daemon part asks for admin rights once; the self-signed certificate is
 also added to the System keychain so Chrome doesn't warn. Service definitions
 live in `scripts/launchd/`.
 
-> If `ipo.rocks` is hosted elsewhere instead, just upload the contents of
+> If `ipo.click` is hosted elsewhere instead, just upload the contents of
 > `web/` to that server. It is a static page with relative paths; HTTPS is
 > required for WebHID.
 
@@ -245,7 +254,7 @@ keymap/vial.json          keyboard definition embedded in the firmware
 web/index.html            simple configurator (keys + LED colour, WebHID)
 web/PwC_Company_Logo.svg  logo shown in the configurator
 firmware/*.uf2            prebuilt firmware
-scripts/serve-ipo.sh      serve at https://ipo.rocks (needs sudo once)
+scripts/serve-ipo.sh      serve at https://ipo.click (needs sudo once)
 scripts/                  setup / build / flash / web helpers
 vial-qmk/                 cloned QMK fork (created by setup, git-ignored)
 ```

@@ -353,7 +353,7 @@ def main() -> int:
             wait_for_unplug()
 
     print(f"\nDone: {flashed} keypad(s) flashed.")
-    print("Configurator: https://ipo.rocks")
+    print("Configurator: https://ipo.click")
     return 0
 
 

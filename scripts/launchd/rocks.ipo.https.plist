@@ -9,8 +9,8 @@
         <string>/opt/homebrew/bin/python3</string>
         <string>__ROOT__/scripts/https_server.py</string>
         <string>__ROOT__/web</string>
-        <string>__ROOT__/.certs/ipo.rocks.crt</string>
-        <string>__ROOT__/.certs/ipo.rocks.key</string>
+        <string>__ROOT__/.certs/ipo.click.crt</string>
+        <string>__ROOT__/.certs/ipo.click.key</string>
         <string>443</string>
     </array>
     <key>EnvironmentVariables</key>

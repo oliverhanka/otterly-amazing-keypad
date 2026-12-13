@@ -1,24 +1,24 @@
 #!/usr/bin/env bash
 #
-# Serves the configurator at http(s)://ipo.rocks.
+# Serves the configurator at http(s)://ipo.click.
 #
 # Needs root for two reasons:
-#   * mapping ipo.rocks -> 127.0.0.1 in /etc/hosts
+#   * mapping ipo.click -> 127.0.0.1 in /etc/hosts
 #   * binding the privileged port (80 for HTTP, 443 for HTTPS)
 #
 # Usage:
-#   sudo ./scripts/serve-ipo.sh                 # https://ipo.rocks (port 443)
-#   sudo SCHEME=http ./scripts/serve-ipo.sh     # http://ipo.rocks  (port 80)
+#   sudo ./scripts/serve-ipo.sh                 # https://ipo.click (port 443)
+#   sudo SCHEME=http ./scripts/serve-ipo.sh     # http://ipo.click  (port 80)
 #
-# IMPORTANT: WebHID only works in a secure context. Plain http://ipo.rocks is
+# IMPORTANT: WebHID only works in a secure context. Plain http://ipo.click is
 # NOT secure, so the configurator cannot talk to the keyboard there. Use
-# https://ipo.rocks or http://localhost:8080 for the working configurator.
+# https://ipo.click or http://localhost:8080 for the working configurator.
 #
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CERT_DIR="$ROOT/.certs"
-HOST="ipo.rocks"
+HOST="ipo.click"
 SCHEME="${SCHEME:-https}"
 
 if [ "$SCHEME" = "http" ]; then

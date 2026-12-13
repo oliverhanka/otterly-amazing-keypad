@@ -25,7 +25,7 @@ def main() -> None:
         os.setgid(int(os.environ["SUDO_GID"]))
         os.setuid(int(os.environ["SUDO_UID"]))
 
-    print(f"Serving {web_dir} at http://ipo.rocks:{port}", flush=True)
+    print(f"Serving {web_dir} at http://ipo.click:{port}", flush=True)
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
