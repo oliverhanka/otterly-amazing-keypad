@@ -137,6 +137,8 @@ def configure_lighting() -> bool:
         d = wait_for_raw_hid(timeout=10)
         if not d:
             continue
+        # Give the firmware a moment to finish booting (EEPROM/RGB init).
+        time.sleep(1.5)
         try:
             dev = hid.Device(path=d["path"])
         except Exception as exc:
