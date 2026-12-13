@@ -56,6 +56,28 @@ Or use the helper script (macOS, waits for the drive):
 ./scripts/flash.sh
 ```
 
+### Batch flashing (production)
+
+To flash many keypads with the same firmware:
+
+```bash
+./scripts/flash-batch.sh 12      # or: make flash-batch
+```
+
+Plug in **one keypad at a time**. The script:
+
+* detects a keypad running the stock Waveshare firmware via its CDC port and
+  reboots it into the RP2040 bootloader (1200-baud touch),
+* uses a keypad already in BOOTSEL mode directly,
+* copies the UF2, waits for the reboot, and asks for the next keypad,
+* skips keypads that already run the Vial firmware,
+* keeps track of bootloader serial numbers to avoid flashing the same board twice.
+
+If a stock keypad does not enter BOOTSEL automatically, hold **BOOT** and tap
+**RESET**; the script keeps waiting for the drive.
+
+The first run creates `scripts/.venv` and installs `pyserial` (git-ignored).
+
 ### 2a. Simple configurator (recommended)
 
 This repo ships a minimal web app — just keys and LED colour, nothing else.

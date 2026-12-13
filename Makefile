@@ -1,4 +1,4 @@
-.PHONY: setup build flash web ipo services clean
+.PHONY: setup build flash flash-batch web ipo services clean
 
 setup:
 	./scripts/setup.sh
@@ -8,6 +8,9 @@ build:
 
 flash:
 	./scripts/flash.sh
+
+flash-batch:
+	./scripts/flash-batch.sh
 
 web:
 	./scripts/web.sh
