@@ -36,11 +36,12 @@ The board has **three keys and three RGB LEDs — it has no rotary encoder.**
 
 ### 1. Flash the prebuilt firmware
 
-Two ready-to-flash firmwares are included:
+Three ready-to-flash firmwares are included:
 
 ```
-firmware/waveshare_rp2040_keyboard_3_vial_mac.uf2   # ⌘⇧M / ⌘⇧O / ⌘⇧H
-firmware/waveshare_rp2040_keyboard_3_vial_win.uf2   # Ctrl+Shift+M / O / H
+firmware/waveshare_rp2040_keyboard_3_vial_mac.uf2       # ⌘⇧M / ⌘⇧O / ⌘⇧H
+firmware/waveshare_rp2040_keyboard_3_vial_win.uf2       # Ctrl+Shift+M / O / H
+firmware/waveshare_rp2040_keyboard_3_vial_whatsapp.uf2  # Ctrl+Shift+M / O + WhatsApp Web
 ```
 
 Use the helper script:
@@ -48,6 +49,7 @@ Use the helper script:
 ```bash
 ./scripts/flash.sh -m      # macOS / MS Teams preset
 ./scripts/flash.sh -w      # Windows / MS Teams preset
+./scripts/flash.sh -wa     # Windows WhatsApp preset (rainbow LED)
 ```
 
 `flash.sh` handles:
@@ -73,6 +75,7 @@ To flash many keypads with the same firmware:
 ```bash
 ./scripts/flash-batch.sh -m 12   # macOS preset
 ./scripts/flash-batch.sh -w 12   # Windows preset
+./scripts/flash-batch.sh -wa 12  # Windows WhatsApp preset (rainbow LED)
 ```
 
 Plug in **one keypad at a time**. The script:
@@ -206,20 +209,23 @@ Changes are written to the board immediately.
 
 ## Factory default keymap
 
-The prebuilt firmware comes in two variants:
+The prebuilt firmware comes in three variants:
 
 | Variant | Left | Middle | Right |
 |---|---|---|---|
 | **macOS** (`-m`) | Mute ⌘⇧M | Camera ⌘⇧O | End call ⌘⇧H |
 | **Windows** (`-w`) | Mute Ctrl+Shift+M | Camera Ctrl+Shift+O | End call Ctrl+Shift+H |
+| **Windows WhatsApp** (`-wa`) | Mute Ctrl+Shift+M | Camera Ctrl+Shift+O | Open WhatsApp Web |
 
-Sources: `keymap/keymap_mac.c` and `keymap/keymap_win.c`.
+Sources: `keymap/keymap_mac.c`, `keymap/keymap_win.c` and `keymap/keymap_whatsapp.c`.
 `keymap/keymap.c` is the generic `CTRL / C / V` fallback (not built).
 
 Once you configure the board with Vial, the layout from EEPROM is used.
 
-Factory default lighting: **pulsing (breathing), RGB 255:24:0** — set via
-`RGB_MATRIX_DEFAULT_*` in `keymap/config.h`.
+Factory default lighting: **pulsing (breathing), RGB 255:24:0** for the
+macOS/Windows variants — set via `RGB_MATRIX_DEFAULT_*` in `keymap/config.h`.
+The WhatsApp variant uses the **original rainbow cycle**
+(`keymap/config_whatsapp.h`).
 
 The device enumerates as **OTterly amazing keypad** (set via
 `keyboard/config.h` → `PRODUCT`).
@@ -233,9 +239,10 @@ Requirements: `git`, `python3`, Homebrew (macOS) or `gcc-arm-none-eabi`
 
 ```bash
 make setup     # clone vial-qmk + submodules, install QMK CLI & ARM toolchain
-make build     # build both variants into firmware/
+make build     # build all variants into firmware/
 ./scripts/flash.sh -m     # flash the macOS variant
 ./scripts/flash.sh -w     # flash the Windows variant
+./scripts/flash.sh -wa    # flash the WhatsApp variant
 ```
 
 `make build` copies the shared keymap files and the selected variant into the
@@ -248,6 +255,8 @@ keyboard/config.h         USB product name ("OTterly amazing keypad")
 keymap/config.h           Vial UID, unlock combo, WS2812 byte order
 keymap/keymap_mac.c       macOS / MS Teams preset
 keymap/keymap_win.c       Windows / MS Teams preset
+keymap/keymap_whatsapp.c  Windows WhatsApp preset
+keymap/config_whatsapp.h  WhatsApp variant lighting (rainbow)
 keymap/keymap.c           generic CTRL/C/V fallback (not built)
 keymap/rules.mk           enables VIA/VIAL + RGB matrix + VialRGB
 keymap/vial.json          keyboard definition embedded in the firmware
@@ -261,7 +270,8 @@ vial-qmk/                 cloned QMK fork (created by setup, git-ignored)
 
 ### Changing the default keymap
 
-Edit `keymap/keymap_mac.c` / `keymap/keymap_win.c` and run `make build`.
+Edit `keymap/keymap_mac.c` / `keymap/keymap_win.c` / `keymap/keymap_whatsapp.c`
+and run `make build`.
 
 Example with a second layer (hold the middle key to reach media keys):
 

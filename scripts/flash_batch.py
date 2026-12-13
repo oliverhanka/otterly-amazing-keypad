@@ -102,10 +102,13 @@ def reset_to_bootloader(port: str) -> None:
 
 
 # ---------------------------------------------------------------- lighting ---
-# Default LED: pulsing (breathing), HSV 4/255/255 = RGB 255:24:0.
-DEFAULT_MODE = 6          # VialRGB effect: breathing
+# Pulse:   breathing, HSV 4/255/255 = RGB 255:24:0
+# Rainbow: cycle left/right (the original QMK rainbow)
+PULSE_MODE = 6
+RAINBOW_MODE = 14
 DEFAULT_SPEED = 127
-DEFAULT_HUE = 4
+PULSE_HUE = 4
+RAINBOW_HUE = 0
 DEFAULT_SAT = 255
 DEFAULT_VAL = 255
 
@@ -131,8 +134,10 @@ def wait_for_raw_hid(timeout: float = 20.0) -> dict | None:
     return None
 
 
-def configure_lighting() -> bool:
-    """Apply the default pulsing colour via the Vial raw-HID protocol."""
+def configure_lighting(rainbow: bool = False) -> bool:
+    """Apply the default LED setting via the Vial raw-HID protocol."""
+    mode = RAINBOW_MODE if rainbow else PULSE_MODE
+    hue = RAINBOW_HUE if rainbow else PULSE_HUE
     for attempt in range(1, 4):
         d = wait_for_raw_hid(timeout=10)
         if not d:
@@ -152,8 +157,8 @@ def configure_lighting() -> bool:
 
         try:
             # VIA id_lighting_set_value (0x07) / VialRGB set_mode (0x41)
-            send([0x07, 0x41, DEFAULT_MODE, 0x00, DEFAULT_SPEED,
-                  DEFAULT_HUE, DEFAULT_SAT, DEFAULT_VAL])
+            send([0x07, 0x41, mode, 0x00, DEFAULT_SPEED,
+                  hue, DEFAULT_SAT, DEFAULT_VAL])
             # VIA id_lighting_save (0x09)
             send([0x09])
             time.sleep(0.2)
@@ -167,8 +172,8 @@ def configure_lighting() -> bool:
 
         if (
             len(resp) >= 8
-            and resp[2] == DEFAULT_MODE
-            and resp[5] == DEFAULT_HUE
+            and resp[2] == mode
+            and resp[5] == hue
             and resp[6] == DEFAULT_SAT
             and resp[7] == DEFAULT_VAL
         ):
@@ -344,8 +349,12 @@ def main() -> int:
         time.sleep(1.0)
         print("   Keypad reboots into the Vial firmware.")
 
-        if configure_lighting():
-            print("   Default LED applied: pulsing, RGB 255:24:0.")
+        rainbow = "whatsapp" in os.path.basename(args.uf2).lower()
+        if configure_lighting(rainbow):
+            if rainbow:
+                print("   Default LED applied: rainbow cycle.")
+            else:
+                print("   Default LED applied: pulsing, RGB 255:24:0.")
         else:
             print("   Warning: could not apply the default LED setting.")
 

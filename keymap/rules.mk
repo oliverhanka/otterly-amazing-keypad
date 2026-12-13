@@ -6,5 +6,8 @@ VIAL_ENABLE = yes
 RGB_MATRIX_ENABLE = yes
 VIALRGB_ENABLE = yes
 
+# Macros (WhatsApp variant uses SEND_STRING)
+SEND_STRING_ENABLE = yes
+
 # Smaller firmware
 LTO_ENABLE = yes

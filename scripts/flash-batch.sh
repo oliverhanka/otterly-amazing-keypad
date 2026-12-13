@@ -15,13 +15,15 @@ VENV="$ROOT/scripts/.venv"
 
 usage() {
     cat <<EOF
-Usage: $0 -m|-w [count]
-  -m   macOS firmware    (⌘⇧M mute, ⌘⇧O camera, ⌘⇧H end call)
-  -w   Windows firmware  (Ctrl+Shift+M, Ctrl+Shift+O, Ctrl+Shift+H)
+Usage: $0 -m|-w|-wa [count]
+  -m    macOS firmware        (⌘⇧M mute, ⌘⇧O camera, ⌘⇧H end call)
+  -w    Windows firmware      (Ctrl+Shift+M, Ctrl+Shift+O, Ctrl+Shift+H)
+  -wa   Windows WhatsApp      (Ctrl+Shift+M, Ctrl+Shift+O, open WhatsApp Web)
 
 Examples:
   $0 -m 12      flash 12 keypads with the macOS preset
   $0 -w 12      flash 12 keypads with the Windows preset
+  $0 -wa 12     flash 12 keypads with the WhatsApp preset
 EOF
 }
 
@@ -29,9 +31,10 @@ UF2=""
 ARGS=()
 for arg in "$@"; do
     case "$arg" in
-        -m) UF2="$ROOT/firmware/waveshare_rp2040_keyboard_3_vial_mac.uf2" ;;
-        -w) UF2="$ROOT/firmware/waveshare_rp2040_keyboard_3_vial_win.uf2" ;;
-        *)  ARGS+=("$arg") ;;
+        -m)  UF2="$ROOT/firmware/waveshare_rp2040_keyboard_3_vial_mac.uf2" ;;
+        -w)  UF2="$ROOT/firmware/waveshare_rp2040_keyboard_3_vial_win.uf2" ;;
+        -wa) UF2="$ROOT/firmware/waveshare_rp2040_keyboard_3_vial_whatsapp.uf2" ;;
+        *)   ARGS+=("$arg") ;;
     esac
 done
 
