@@ -256,13 +256,17 @@ def main() -> int:
         help="number of keypads to flash (default: 12)",
     )
     ap.add_argument("--uf2", default=DEFAULT_UF2, help="firmware file to flash")
+    ap.add_argument(
+        "--single", action="store_true",
+        help="flash one keypad and exit (no wait for unplug)",
+    )
     args = ap.parse_args()
 
     if not os.path.isfile(args.uf2):
         print(f"!! Firmware not found: {args.uf2}")
         return 1
 
-    total = args.count
+    total = 1 if args.single else args.count
     flashed = 0
     seen_serials: set[str] = set()
 
@@ -298,6 +302,8 @@ def main() -> int:
 
             if our_firmware_devices():
                 print("   This keypad already runs the Vial firmware.")
+                if args.single:
+                    return 1
                 print("   Unplug it and plug in an unflashed keypad.")
                 wait_for_unplug()
                 continue
@@ -313,11 +319,15 @@ def main() -> int:
 
         if serial_num and serial_num in seen_serials:
             print(f"   Already flashed serial {serial_num}; unplug it.")
+            if args.single:
+                return 1
             wait_for_unplug()
             continue
 
         if not flash_uf2(args.uf2):
             print("!! Flashing failed. Unplug the keypad and try again.")
+            if args.single:
+                return 1
             wait_for_unplug()
             continue
 
@@ -339,7 +349,8 @@ def main() -> int:
         else:
             print("   Warning: could not apply the default LED setting.")
 
-        wait_for_unplug()
+        if not args.single:
+            wait_for_unplug()
 
     print(f"\nDone: {flashed} keypad(s) flashed.")
     print("Configurator: https://ipo.rocks")

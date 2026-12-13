@@ -50,11 +50,19 @@ Put the board into bootloader mode:
 A drive called **`RPI-RP2`** appears. Drag the `.uf2` file onto it — the board
 reboots automatically.
 
-Or use the helper script (macOS, waits for the drive):
+Or use the helper script:
 
 ```bash
 ./scripts/flash.sh
 ```
+
+`flash.sh` handles both cases automatically:
+
+* a keypad running the **stock Waveshare firmware** — it reboots it into
+  BOOTSEL with a 1200-baud touch,
+* a keypad already in **BOOTSEL** mode — it flashes it directly.
+
+If the keypad already runs the Vial firmware, the script reports that and exits.
 
 ### Batch flashing (production)
 
