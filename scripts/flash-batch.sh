@@ -13,13 +13,6 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 VENV="$ROOT/scripts/.venv"
 
-if [ ! -x "$VENV/bin/python" ] || ! "$VENV/bin/python" -c "import serial, hid" >/dev/null 2>&1; then
-    echo "==> Setting up flashing environment (pyserial, hid)..."
-    [ -x "$VENV/bin/python" ] || python3 -m venv "$VENV"
-    "$VENV/bin/pip" install --quiet --upgrade pip
-    "$VENV/bin/pip" install --quiet pyserial hid
-fi
-
 usage() {
     cat <<EOF
 Usage: $0 -m|-w [count]
@@ -57,6 +50,13 @@ if [ -n "$UF2" ] && [ ! -f "$UF2" ]; then
     echo "!! Firmware not found: $UF2"
     echo "   Run ./scripts/build.sh first."
     exit 1
+fi
+
+if [ ! -x "$VENV/bin/python" ] || ! "$VENV/bin/python" -c "import serial, hid" >/dev/null 2>&1; then
+    echo "==> Setting up flashing environment (pyserial, hid)..."
+    [ -x "$VENV/bin/python" ] || python3 -m venv "$VENV"
+    "$VENV/bin/pip" install --quiet --upgrade pip
+    "$VENV/bin/pip" install --quiet pyserial hid
 fi
 
 export PYTHONUNBUFFERED=1
