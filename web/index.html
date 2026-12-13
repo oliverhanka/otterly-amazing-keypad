@@ -195,7 +195,7 @@
           <span>Effect</span>
           <select id="effect" disabled>
             <option value="solid">Solid colour</option>
-            <option value="cycle">RGB cycle</option>
+            <option value="cycle">Rainbow</option>
             <option value="pulse">Pulsing</option>
             <option value="off">Off</option>
           </select>
@@ -254,10 +254,10 @@
     GET_MODE: 0x41,
     SET_MODE: 0x41,
   };
-  const EFFECT_MODE = { off: 0, solid: 2, pulse: 6, cycle: 13 };
+  const EFFECT_MODE = { off: 0, solid: 2, pulse: 6, cycle: 14 };
   const EFFECT_NOTES = {
     solid: "Steady colour applied to all LEDs and saved on the keyboard.",
-    cycle: "Rainbow cycling effect (saved on the keyboard).",
+    cycle: "Rainbow cycle (left → right), saved on the keyboard.",
     pulse: "LEDs pulse in the selected colour (saved on the keyboard).",
     off: "LEDs are off (saved on the keyboard).",
   };
