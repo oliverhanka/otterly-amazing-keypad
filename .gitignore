@@ -1,0 +1,18 @@
+# Local build checkout / tooling (do not commit)
+vial-qmk/
+.venv/
+
+# Build artifacts
+*.elf
+*.hex
+*.bin
+.build/
+
+# Local HTTPS certificate for https://ipo.rocks
+.certs/
+__pycache__/
+.DS_Store
+
+# Office lock files / logs
+doc/~$*
+*.log

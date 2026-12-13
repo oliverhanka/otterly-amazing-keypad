@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>rocks.ipo.http</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/opt/homebrew/bin/python3</string>
+        <string>__ROOT__/scripts/http_server.py</string>
+        <string>__ROOT__/web</string>
+        <string>80</string>
+    </array>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>SUDO_UID</key>
+        <string>__UID__</string>
+        <key>SUDO_GID</key>
+        <string>__GID__</string>
+    </dict>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+    <key>StandardOutPath</key>
+    <string>/tmp/rocks-ipo-http.log</string>
+    <key>StandardErrorPath</key>
+    <string>/tmp/rocks-ipo-http.err</string>
+</dict>
+</plist>

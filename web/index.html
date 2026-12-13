@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OTterly amazing keypad — Config</title>
+<link rel="icon" type="image/svg+xml" href="PwC_Company_Logo.svg">
+<style>
+  :root {
+    --bg: #e9ecef;
+    --card: #ffffff;
+    --card-2: #f3f5f8;
+    --text: #1d2430;
+    --muted: #66707c;
+    --border: #d8dde3;
+    --accent: #fd5108;
+    --accent-hover: #e24707;
+    --ok: #1f9d55;
+    --warn: #b7791f;
+    --err: #d64545;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 16px 64px;
+  }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -0.3px; }
+  .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .logo { height: 46px; width: auto; display: block; }
+  header {
+    width: 100%; max-width: 720px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; margin-bottom: 24px;
+  }
+  .status { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #b3bcc6; }
+  .dot.on { background: var(--ok); box-shadow: 0 0 8px rgba(31,157,85,.5); }
+  .dot.busy { background: var(--warn); }
+  .platform-toggle { display: inline-flex; background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 2px; }
+  .platform-toggle button { border: none; background: transparent; padding: 6px 12px; border-radius: 8px; font-size: 13px; color: var(--muted); }
+  .platform-toggle button:hover { background: transparent; color: var(--text); }
+  .platform-toggle button.active { background: var(--card); color: var(--text); box-shadow: 0 1px 2px rgba(16,24,40,.08); }
+
+  button {
+    font: inherit; color: var(--text); background: var(--card);
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 9px 14px; cursor: pointer;
+    transition: background .15s, border-color .15s, transform .05s;
+  }
+  button:hover { background: var(--card-2); }
+  button:active { transform: translateY(1px); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button.primary:hover { background: var(--accent-hover); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.small { padding: 6px 12px; font-size: 12px; border-radius: 8px; }
+
+  main { width: 100%; max-width: 720px; display: grid; gap: 18px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: 0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.04);
+  }
+  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 14px; font-weight: 600; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .card-head h2 { margin: 0; }
+
+  .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .key {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    padding: 16px 8px; border-radius: 12px;
+    background: linear-gradient(180deg, #ffffff, #f3f5f8);
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 2px rgba(16,24,40,.05);
+  }
+  .key:hover { background: linear-gradient(180deg, #ffffff, #eef1f5); }
+  .key .slot { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .key .value { font-size: 15px; font-weight: 600; min-height: 22px; line-height: 1.2; text-align: center; word-break: break-word; }
+  .key .hint { font-size: 11px; color: var(--muted); }
+
+  .led-row { display: flex; align-items: flex-start; gap: 18px; flex-wrap: wrap; }
+  .swatch-wrap { position: relative; width: 54px; height: 54px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); flex: 0 0 auto; }
+  input[type=color] { position: absolute; inset: -8px; width: 120%; height: 120%; border: none; padding: 0; background: none; cursor: pointer; }
+  .led-controls { flex: 1; min-width: 240px; display: grid; gap: 10px; }
+  .field { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+  .field > span:first-child { flex: 0 0 80px; }
+  .field select { flex: 1; }
+  .field input[type=range] { flex: 1; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .led-value { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; min-width: 34px; text-align: right; }
+
+  select {
+    font: inherit; color: var(--text); background: var(--card);
+    border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px;
+  }
+  .modal-card select { width: 100%; padding: 10px 12px; margin-bottom: 14px; }
+
+  /* modal */
+  .modal {
+    position: fixed; inset: 0; background: rgba(20, 28, 38, .35);
+    backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center;
+    padding: 20px; z-index: 10;
+  }
+  .modal.hidden { display: none; }
+  .modal-card {
+    width: 100%; max-width: 480px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+    box-shadow: 0 24px 60px rgba(16,24,40,.25);
+  }
+  .modal-card h3 { margin: 0 0 4px; font-size: 17px; }
+  .modal-card p { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+  .capture {
+    border: 1px dashed #b6c0cb; border-radius: 12px; padding: 18px;
+    text-align: center; color: var(--muted); font-size: 14px;
+    background: #f7f9fb; margin-bottom: 14px;
+    transition: border-color .15s, background .15s;
+  }
+  .capture.active { border-color: var(--accent); background: #fff4ef; color: var(--text); }
+  .modal-actions { display: flex; gap: 10px; justify-content: space-between; }
+  .modal-actions .right { display: flex; gap: 10px; }
+
+  .banner {
+    width: 100%; max-width: 720px; margin: 0 0 16px;
+    background: #fff4e5; border: 1px solid #f0c48a; color: #8a5a00;
+    padding: 10px 14px; border-radius: 10px; font-size: 13px;
+  }
+  footer {
+    width: 100%; max-width: 720px;
+    margin-top: 32px;
+    text-align: center;
+    color: #000;
+    font-size: 11px;
+    line-height: 1.7;
+  }
+  footer div { margin: 0; }
+
+  .note { color: var(--muted); font-size: 12px; margin-top: 12px; }
+  .warn { color: var(--warn); }
+  .err { color: var(--err); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <img class="logo" src="PwC_Company_Logo.svg" alt="PwC logo">
+    <div>
+      <h1>OTterly amazing keypad</h1>
+      <div class="sub">Configuration — keys &amp; LED colour</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:14px">
+    <div class="platform-toggle" id="platformToggle" role="group" aria-label="Platform">
+      <button type="button" data-platform="mac">Mac</button>
+      <button type="button" data-platform="win">Windows</button>
+    </div>
+    <div class="status"><span class="dot" id="dot"></span><span id="status">Not connected</span></div>
+    <button class="primary" id="connect">Connect</button>
+  </div>
+</header>
+
+<div id="insecure" class="banner hidden">
+  This page is served over plain HTTP. WebHID requires HTTPS (or <code>http://localhost</code>),
+  so the keyboard cannot be configured from here.
+</div>
+
+<main>
+  <section class="card">
+    <div class="card-head">
+      <h2>Keys</h2>
+      <button id="teamsLayout" class="small" disabled>Use Teams layout</button>
+    </div>
+    <div class="keys" id="keys">
+      <button class="key" data-col="0" disabled><span class="slot">Left</span><span class="value">—</span><span class="hint">click to assign</span></button>
+      <button class="key" data-col="1" disabled><span class="slot">Middle</span><span class="value">—</span><span class="hint">click to assign</span></button>
+      <button class="key" data-col="2" disabled><span class="slot">Right</span><span class="value">—</span><span class="hint">click to assign</span></button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>LED</h2>
+    <div class="led-row">
+      <div class="swatch-wrap"><input type="color" id="color" value="#fd5108" disabled></div>
+      <div class="led-controls">
+        <div class="field">
+          <span>Effect</span>
+          <select id="effect" disabled>
+            <option value="solid">Solid colour</option>
+            <option value="cycle">RGB cycle</option>
+            <option value="pulse">Pulsing</option>
+            <option value="off">Off</option>
+          </select>
+        </div>
+        <div class="field">
+          <span>Brightness</span>
+          <input type="range" id="brightness" min="0" max="255" value="255" disabled>
+          <span class="led-value" id="brightnessVal">255</span>
+        </div>
+        <div class="field">
+          <span>Speed</span>
+          <input type="range" id="speed" min="0" max="255" value="128" disabled>
+          <span class="led-value" id="speedVal">128</span>
+        </div>
+      </div>
+    </div>
+    <div class="note" id="ledNote">Choose an effect, colour and brightness. Settings are saved on the keyboard.</div>
+  </section>
+</main>
+
+<footer>
+  <div><strong>I</strong>ndustrial, <strong>P</strong>roduct &amp; <strong>O</strong>ffensive Cyber Security - IPO rocks 🚀</div>
+  <div>(c) 2026 Oliver Hanka - v1.0.1 - build by DeepSeek-V4.1-Flash-1017</div>
+</footer>
+
+<div class="modal hidden" id="modal">
+  <div class="modal-card">
+    <h3>Assign <span id="modalSlot">left</span> key</h3>
+    <p>Press a key on any keyboard, or pick one from the list.</p>
+    <div class="capture" id="capture" tabindex="0">Waiting for a key press…</div>
+    <select id="keySelect"></select>
+    <div class="modal-actions">
+      <button id="clearKey">None (disabled)</button>
+      <div class="right"><button id="cancelKey">Cancel</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  // ---- protocol constants -------------------------------------------------
+  const HID_FILTER = { usagePage: 0xFF60, usage: 0x61 };
+  const CMD = {
+    GET_PROTOCOL: 0x01,
+    GET_KEYCODE: 0x04,
+    SET_KEYCODE: 0x05,
+    LIGHTING_SET: 0x07,
+    LIGHTING_GET: 0x08,
+    LIGHTING_SAVE: 0x09,
+    GET_LAYER_COUNT: 0x11,
+  };
+  const RGB = {
+    GET_INFO: 0x40,
+    GET_MODE: 0x41,
+    SET_MODE: 0x41,
+  };
+  const EFFECT_MODE = { off: 0, solid: 2, pulse: 6, cycle: 13 };
+  const EFFECT_NOTES = {
+    solid: "Steady colour applied to all LEDs and saved on the keyboard.",
+    cycle: "Rainbow cycling effect (saved on the keyboard).",
+    pulse: "LEDs pulse in the selected colour (saved on the keyboard).",
+    off: "LEDs are off (saved on the keyboard).",
+  };
+  const LAYER = 0;
+  const ROW = 0;
+
+  // ---- key table ----------------------------------------------------------
+  // [label, QMK keycode]
+  const BASE_KEY_GROUPS = [
+    ["Modifiers", [
+      ["Left Ctrl", 0xE0], ["Left Shift", 0xE1], ["Left Alt", 0xE2], ["Left Cmd", 0xE3],
+      ["Right Ctrl", 0xE4], ["Right Shift", 0xE5], ["Right Alt", 0xE6], ["Right Cmd", 0xE7],
+    ]],
+    ["Letters", [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map((c, i) => [c, 0x04 + i])],
+    ["Digits", ["1","2","3","4","5","6","7","8","9","0"].map((c, i) => [c, 0x1E + i])],
+    ["Symbols", [
+      ["-", 0x2D], ["=", 0x2E], ["[", 0x2F], ["]", 0x30], ["\\", 0x31],
+      [";", 0x33], ["'", 0x34], ["`", 0x35], [",", 0x36], [".", 0x37], ["/", 0x38],
+    ]],
+    ["Editing", [
+      ["Enter", 0x28], ["Esc", 0x29], ["Backspace", 0x2A], ["Tab", 0x2B],
+      ["Space", 0x2C], ["Delete", 0x4C], ["Insert", 0x49], ["Caps Lock", 0x39],
+    ]],
+    ["Navigation", [
+      ["Home", 0x4A], ["End", 0x4D], ["Page Up", 0x4B], ["Page Down", 0x4E],
+      ["Left", 0x50], ["Right", 0x4F], ["Up", 0x52], ["Down", 0x51],
+    ]],
+    ["Function", Array.from({ length: 12 }, (_, i) => ["F" + (i + 1), 0x3A + i])],
+    ["Media", [
+      ["Speaker off", 0xA8], ["Volume -", 0xAA], ["Volume +", 0xA9],
+      ["Play / Pause", 0xAE], ["Next track", 0xAB], ["Previous track", 0xAC], ["Stop", 0xAD],
+    ]],
+    ["Special", [["None (disabled)", 0x0000]]],
+  ];
+
+  const CODE_MAP = {
+    KeyA: 0x04, KeyB: 0x05, KeyC: 0x06, KeyD: 0x07, KeyE: 0x08, KeyF: 0x09,
+    KeyG: 0x0A, KeyH: 0x0B, KeyI: 0x0C, KeyJ: 0x0D, KeyK: 0x0E, KeyL: 0x0F,
+    KeyM: 0x10, KeyN: 0x11, KeyO: 0x12, KeyP: 0x13, KeyQ: 0x14, KeyR: 0x15,
+    KeyS: 0x16, KeyT: 0x17, KeyU: 0x18, KeyV: 0x19, KeyW: 0x1A, KeyX: 0x1B,
+    KeyY: 0x1C, KeyZ: 0x1D,
+    Digit1: 0x1E, Digit2: 0x1F, Digit3: 0x20, Digit4: 0x21, Digit5: 0x22,
+    Digit6: 0x23, Digit7: 0x24, Digit8: 0x25, Digit9: 0x26, Digit0: 0x27,
+    Enter: 0x28, Escape: 0x29, Backspace: 0x2A, Tab: 0x2B, Space: 0x2C,
+    Minus: 0x2D, Equal: 0x2E, BracketLeft: 0x2F, BracketRight: 0x30, Backslash: 0x31,
+    Semicolon: 0x33, Quote: 0x34, Backquote: 0x35, Comma: 0x36, Period: 0x37, Slash: 0x38,
+    CapsLock: 0x39,
+    F1: 0x3A, F2: 0x3B, F3: 0x3C, F4: 0x3D, F5: 0x3E, F6: 0x3F,
+    F7: 0x40, F8: 0x41, F9: 0x42, F10: 0x43, F11: 0x44, F12: 0x45,
+    PrintScreen: 0x46, ScrollLock: 0x47, Pause: 0x48,
+    Insert: 0x49, Home: 0x4A, PageUp: 0x4B, Delete: 0x4C, End: 0x4D, PageDown: 0x4E,
+    ArrowRight: 0x4F, ArrowLeft: 0x50, ArrowDown: 0x51, ArrowUp: 0x52,
+    NumLock: 0x53, NumpadDivide: 0x54, NumpadMultiply: 0x55, NumpadSubtract: 0x56,
+    NumpadAdd: 0x57, NumpadEnter: 0x58,
+    Numpad1: 0x59, Numpad2: 0x5A, Numpad3: 0x5B, Numpad4: 0x5C, Numpad5: 0x5D,
+    Numpad6: 0x5E, Numpad7: 0x5F, Numpad8: 0x60, Numpad9: 0x61, Numpad0: 0x62,
+    NumpadDecimal: 0x63,
+    ControlLeft: 0xE0, ShiftLeft: 0xE1, AltLeft: 0xE2, MetaLeft: 0xE3,
+    ControlRight: 0xE4, ShiftRight: 0xE5, AltRight: 0xE6, MetaRight: 0xE7,
+  };
+
+  // ---- platform (Mac / Windows) -------------------------------------------
+  // Platform-aware shortcuts: the Mac/Win toggle rewrites these keycodes.
+  const SHORTCUT_GROUPS = [
+    {
+      name: "MS Teams",
+      actions: [
+        { name: "Mute", mac: 0x0A10, win: 0x0310, macLabel: "⌘⇧M", winLabel: "Ctrl+Shift+M" },
+        { name: "Camera", mac: 0x0A12, win: 0x0312, macLabel: "⌘⇧O", winLabel: "Ctrl+Shift+O" },
+        { name: "End call", mac: 0x0A0B, win: 0x030B, macLabel: "⌘⇧H", winLabel: "Ctrl+Shift+H" },
+      ],
+    },
+    {
+      name: "Productivity",
+      actions: [
+        { name: "Emoji picker", mac: 0x092C, win: 0x0837, macLabel: "⌃⌘Space", winLabel: "Win+." },
+        { name: "Screenshot", mac: 0x0A21, win: 0x0A16, macLabel: "⌘⇧4", winLabel: "Win+Shift+S" },
+        { name: "Lock screen", mac: 0x0914, win: 0x080F, macLabel: "⌃⌘Q", winLabel: "Win+L" },
+      ],
+    },
+    {
+      name: "Browser",
+      actions: [
+        { name: "New tab", mac: 0x0817, win: 0x0117, macLabel: "⌘T", winLabel: "Ctrl+T" },
+        { name: "Reload", mac: 0x0815, win: 0x0115, macLabel: "⌘R", winLabel: "Ctrl+R" },
+        { name: "Private window", mac: 0x0A11, win: 0x0311, macLabel: "⌘⇧N", winLabel: "Ctrl+Shift+N" },
+      ],
+    },
+  ];
+
+  const TEAMS_ACTIONS = SHORTCUT_GROUPS.find((g) => g.name === "MS Teams").actions;
+
+  let platform = localStorage.getItem("ipo.platform") === "win" ? "win" : "mac";
+  let keyGroups = [];
+  let names = new Map();
+
+  function buildKeyTables() {
+    const shortcutGroups = SHORTCUT_GROUPS.map((g) => [
+      g.name,
+      g.actions.map((a) => [
+        `${a.name} (${platform === "mac" ? a.macLabel : a.winLabel})`,
+        platform === "mac" ? a.mac : a.win,
+      ]),
+    ]);
+    keyGroups = [
+      ...BASE_KEY_GROUPS.slice(0, -1),
+      ...shortcutGroups,
+      BASE_KEY_GROUPS[BASE_KEY_GROUPS.length - 1],
+    ];
+    names = new Map();
+    for (const [, keys] of keyGroups) for (const [label, code] of keys) names.set(code, label);
+    // Always show a readable name for shortcut codes from either platform.
+    for (const g of SHORTCUT_GROUPS) for (const a of g.actions) {
+      names.set(a.mac, `${a.name} (${a.macLabel})`);
+      names.set(a.win, `${a.name} (${a.winLabel})`);
+    }
+  }
+
+  buildKeyTables();
+
+  const keyName = (code) => names.get(code) ?? `0x${code.toString(16).toUpperCase().padStart(4, "0")}`;
+
+  // ---- HID transport ------------------------------------------------------
+  class Keyboard {
+    constructor(device) {
+      this.device = device;
+      this.chain = Promise.resolve();
+    }
+
+    static async request() {
+      if (!("hid" in navigator)) throw new Error("WebHID is not available here. It requires HTTPS (or http://localhost) in Chrome/Edge.");
+
+      let device = (await navigator.hid.getDevices()).find(
+        (d) => d.collections.some(
+          (c) => c.usagePage === HID_FILTER.usagePage && c.usage === HID_FILTER.usage
+        )
+      );
+
+      if (!device) {
+        const devices = await navigator.hid.requestDevice({ filters: [HID_FILTER] });
+        device = devices[0];
+      }
+      if (!device) throw new Error("No keyboard selected.");
+
+      if (!device.opened) await device.open();
+      return new Keyboard(device);
+    }
+
+    send(bytes) {
+      // Serialise requests: one in flight at a time.
+      const run = () => this._send(bytes);
+      const result = this.chain.then(run, run);
+      this.chain = result.catch(() => {});
+      return result;
+    }
+
+    _send(bytes) {
+      return new Promise((resolve, reject) => {
+        const report = new Uint8Array(32);
+        report.set(Array.from(bytes).slice(0, 32));
+
+        const cleanup = () => {
+          clearTimeout(timer);
+          this.device.removeEventListener("inputreport", onReport);
+        };
+        const timer = setTimeout(() => { cleanup(); reject(new Error("Keyboard did not respond.")); }, 1500);
+        const onReport = (event) => {
+          cleanup();
+          resolve(new Uint8Array(event.data.buffer, event.data.byteOffset, event.data.byteLength));
+        };
+
+        this.device.addEventListener("inputreport", onReport);
+        this.device.sendReport(0, report).catch((err) => { cleanup(); reject(err); });
+      });
+    }
+
+    async getProtocol() {
+      const r = await this.send([CMD.GET_PROTOCOL]);
+      if (r[0] !== CMD.GET_PROTOCOL) throw new Error("Unexpected response.");
+      return (r[1] << 8) | r[2];
+    }
+
+    async getKeycode(col) {
+      const r = await this.send([CMD.GET_KEYCODE, LAYER, ROW, col]);
+      if (r[0] !== CMD.GET_KEYCODE) throw new Error("Unexpected response.");
+      return (r[4] << 8) | r[5];
+    }
+
+    async setKeycode(col, keycode) {
+      const hi = (keycode >> 8) & 0xFF, lo = keycode & 0xFF;
+      const r = await this.send([CMD.SET_KEYCODE, LAYER, ROW, col, hi, lo]);
+      if (r[0] !== CMD.SET_KEYCODE) throw new Error("Unexpected response.");
+    }
+
+    async getLightingInfo() {
+      const r = await this.send([CMD.LIGHTING_GET, RGB.GET_INFO]);
+      if (r[0] !== CMD.LIGHTING_GET) throw new Error("Unexpected response.");
+      return { version: r[2] | (r[3] << 8), maxBrightness: r[4] || 255 };
+    }
+
+    async getLightingMode() {
+      const r = await this.send([CMD.LIGHTING_GET, RGB.GET_MODE]);
+      if (r[0] !== CMD.LIGHTING_GET) throw new Error("Unexpected response.");
+      return { mode: r[2] | (r[3] << 8), speed: r[4], h: r[5], s: r[6], v: r[7] };
+    }
+
+    async setLightingMode(mode, h, s, v, speed = 0) {
+      const r = await this.send([CMD.LIGHTING_SET, RGB.SET_MODE, mode & 0xFF, (mode >> 8) & 0xFF, speed, h, s, v]);
+      if (r[0] !== CMD.LIGHTING_SET) throw new Error("Unexpected response.");
+    }
+
+    async saveLighting() {
+      await this.send([CMD.LIGHTING_SAVE]);
+    }
+  }
+
+  // ---- colour helpers -----------------------------------------------------
+  // QMK uses 8-bit HSV, not degrees/percent.
+  function rgbToHsv255(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+    let h = 0;
+    if (d !== 0) {
+      if (max === r) h = ((g - b) / d) % 6;
+      else if (max === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      h *= 60;
+      if (h < 0) h += 360;
+    }
+    const s = max === 0 ? 0 : d / max;
+    return [Math.round((h / 360) * 255) % 256, Math.round(s * 255), Math.round(max * 255)];
+  }
+
+  // Mirror QMK's hsv_to_rgb() so the preview matches the LEDs.
+  function hsv255ToRgb(h, s, v) {
+    if (s === 0) return [v, v, v];
+    const region = Math.floor(h / 43);
+    const remainder = (h - region * 43) * 6;
+    const p = (v * (255 - s)) >> 8;
+    const q = (v * (255 - ((s * remainder) >> 8))) >> 8;
+    const t = (v * (255 - ((s * (255 - remainder)) >> 8))) >> 8;
+    switch (region) {
+      case 0: return [v, t, p];
+      case 1: return [q, v, p];
+      case 2: return [p, v, t];
+      case 3: return [p, q, v];
+      case 4: return [t, p, v];
+      default: return [v, p, q];
+    }
+  }
+
+  const toHex = ([r, g, b]) =>
+    "#" + [r, g, b].map((x) => x.toString(16).padStart(2, "0")).join("");
+  const fromHex = (hex) => [
+    parseInt(hex.slice(1, 3), 16),
+    parseInt(hex.slice(3, 5), 16),
+    parseInt(hex.slice(5, 7), 16),
+  ];
+
+  // ---- UI -----------------------------------------------------------------
+  const $ = (sel) => document.querySelector(sel);
+
+  // Plain-HTTP origins are not secure contexts, so WebHID is unavailable.
+  if (!window.isSecureContext) {
+    $("#insecure").classList.remove("hidden");
+  }
+  const dot = $("#dot"), statusEl = $("#status"), connectBtn = $("#connect");
+  const keyButtons = [...document.querySelectorAll(".key")];
+  const colorInput = $("#color"), brightness = $("#brightness"), brightnessVal = $("#brightnessVal");
+  const effectSelect = $("#effect"), speed = $("#speed"), speedVal = $("#speedVal");
+  const teamsLayoutBtn = $("#teamsLayout");
+  const platformToggle = $("#platformToggle");
+  const ledNote = $("#ledNote");
+  const modal = $("#modal"), modalSlot = $("#modalSlot"), capture = $("#capture"), keySelect = $("#keySelect");
+  const clearKeyBtn = $("#clearKey"), cancelKeyBtn = $("#cancelKey");
+
+  let kbd = null;
+  let maxBrightness = 255;
+  let activeCol = null;
+  let ledTimer = null;
+  const currentKeycodes = [0, 0, 0];
+
+  function setStatus(text, kind) {
+    statusEl.textContent = text;
+    dot.className = "dot" + (kind ? " " + kind : "");
+  }
+
+  function setEnabled(on) {
+    keyButtons.forEach((b) => (b.disabled = !on));
+    effectSelect.disabled = !on;
+    colorInput.disabled = !on;
+    brightness.disabled = !on;
+    speed.disabled = !on;
+    teamsLayoutBtn.disabled = !on;
+    if (on) syncControlStates();
+  }
+
+  function syncControlStates() {
+    const connected = !!kbd;
+    const effect = effectSelect.value;
+    colorInput.disabled = !connected || effect === "cycle" || effect === "off";
+    brightness.disabled = !connected || effect === "off";
+    speed.disabled = !connected || effect === "solid" || effect === "off";
+  }
+
+  function setKeyLabel(col, keycode) {
+    keyButtons[col].querySelector(".value").textContent = keyName(keycode);
+  }
+
+  function updatePlatformUI() {
+    for (const btn of platformToggle.querySelectorAll("button")) {
+      btn.classList.toggle("active", btn.dataset.platform === platform);
+    }
+  }
+
+  // Rewrite keys that are currently bound to a platform-aware shortcut so
+  // they use the shortcut for the selected platform.
+  async function syncShortcutKeys() {
+    if (!kbd) return;
+    for (let col = 0; col < 3; col++) {
+      const current = currentKeycodes[col];
+      let action = null;
+      for (const g of SHORTCUT_GROUPS) {
+        action = g.actions.find((a) => a.mac === current || a.win === current);
+        if (action) break;
+      }
+      if (!action) continue;
+      const target = platform === "mac" ? action.mac : action.win;
+      if (target === current) continue;
+      try {
+        await kbd.setKeycode(col, target);
+        currentKeycodes[col] = target;
+      } catch (err) {
+        setStatus("Error: " + err.message, "");
+      }
+    }
+    for (let col = 0; col < 3; col++) setKeyLabel(col, currentKeycodes[col]);
+  }
+
+  async function switchPlatform(next) {
+    if (next === platform) return;
+    platform = next;
+    localStorage.setItem("ipo.platform", platform);
+    buildKeyTables();
+    updatePlatformUI();
+    await syncShortcutKeys();
+  }
+
+  platformToggle.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-platform]");
+    if (btn) switchPlatform(btn.dataset.platform);
+  });
+
+  function populateSelect(currentCode) {
+    keySelect.innerHTML = "";
+    const available = new Set();
+    for (const [, keys] of keyGroups) for (const [, code] of keys) available.add(code);
+    if (currentCode !== undefined && !available.has(currentCode)) {
+      const opt = document.createElement("option");
+      opt.value = String(currentCode);
+      opt.textContent = `Current: ${keyName(currentCode)}`;
+      keySelect.appendChild(opt);
+    }
+    for (const [group, keys] of keyGroups) {
+      const og = document.createElement("optgroup");
+      og.label = group;
+      for (const [label, code] of keys) {
+        const opt = document.createElement("option");
+        opt.value = String(code);
+        opt.textContent = label;
+        og.appendChild(opt);
+      }
+      keySelect.appendChild(og);
+    }
+  }
+
+  // ---- LED ----------------------------------------------------------------
+  function scheduleLedApply() {
+    clearTimeout(ledTimer);
+    ledTimer = setTimeout(applyLed, 120);
+  }
+
+  function modeToEffect(mode) {
+    switch (mode) {
+      case 0: return "off";
+      case 2: return "solid";
+      case 6: return "pulse";
+      case 13:
+      case 14: return "cycle";
+      default: return "solid";
+    }
+  }
+
+  async function applyLed() {
+    if (!kbd) return;
+    const effect = effectSelect.value;
+    const mode = EFFECT_MODE[effect];
+    const v = effect === "off" ? 0 : Number(brightness.value);
+    const spd = Number(speed.value);
+    const [h, s] = rgbToHsv255(...fromHex(colorInput.value));
+    try {
+      if (effect === "cycle") {
+        await kbd.setLightingMode(mode, 0, 255, v, spd);
+      } else {
+        await kbd.setLightingMode(mode, h, s, v, spd);
+      }
+      await kbd.saveLighting();
+      ledNote.textContent = EFFECT_NOTES[effect];
+      ledNote.className = "note";
+    } catch (err) {
+      ledNote.textContent = "Could not update the LEDs: " + err.message;
+      ledNote.className = "note err";
+    }
+  }
+
+  colorInput.addEventListener("input", scheduleLedApply);
+  brightness.addEventListener("input", () => {
+    brightnessVal.textContent = brightness.value;
+    scheduleLedApply();
+  });
+  speed.addEventListener("input", () => {
+    speedVal.textContent = speed.value;
+    scheduleLedApply();
+  });
+  effectSelect.addEventListener("change", () => {
+    syncControlStates();
+    scheduleLedApply();
+  });
+
+  // ---- key assignment -----------------------------------------------------
+  function openModal(col) {
+    if (!kbd) return;
+    activeCol = col;
+    modalSlot.textContent = ["left", "middle", "right"][col];
+    populateSelect(currentKeycodes[col]);
+    keySelect.value = String(currentKeycodes[col]);
+    capture.textContent = "Press a key on any keyboard…";
+    capture.classList.add("active");
+    modal.classList.remove("hidden");
+    capture.focus();
+  }
+
+  function closeModal() {
+    modal.classList.add("hidden");
+    capture.classList.remove("active");
+    activeCol = null;
+  }
+
+  async function assign(keycode) {
+    if (activeCol === null || !kbd) return;
+    const col = activeCol;
+    closeModal();
+    try {
+      await kbd.setKeycode(col, keycode);
+      currentKeycodes[col] = keycode;
+      setKeyLabel(col, keycode);
+      setStatus("Connected", "on");
+    } catch (err) {
+      setStatus("Error: " + err.message, "");
+    }
+  }
+
+  keyButtons.forEach((btn) => {
+    btn.addEventListener("click", () => openModal(Number(btn.dataset.col)));
+  });
+
+  keySelect.addEventListener("change", () => assign(Number(keySelect.value)));
+  clearKeyBtn.addEventListener("click", () => assign(0x0000));
+  cancelKeyBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+
+  // MS Teams layout for the currently selected platform.
+  teamsLayoutBtn.addEventListener("click", async () => {
+    if (!kbd) return;
+    teamsLayoutBtn.disabled = true;
+    try {
+      const layout = TEAMS_ACTIONS.map((a) => (platform === "mac" ? a.mac : a.win));
+      for (let col = 0; col < 3; col++) {
+        await kbd.setKeycode(col, layout[col]);
+        currentKeycodes[col] = layout[col];
+        setKeyLabel(col, layout[col]);
+      }
+      setStatus("Teams layout applied", "on");
+    } catch (err) {
+      setStatus("Error: " + err.message, "");
+    } finally {
+      teamsLayoutBtn.disabled = false;
+    }
+  });
+
+  const MEDIA_BY_KEY = {
+    AudioVolumeMute: 0xA8, AudioVolumeDown: 0xAA, AudioVolumeUp: 0xA9,
+    MediaPlayPause: 0xAE, MediaTrackNext: 0xAB, MediaTrackPrevious: 0xAC, MediaStop: 0xAD,
+  };
+
+  // Only capture keys while the capture box has focus, so typing in the
+  // dropdown (e.g. jumping to a letter) does not assign anything.
+  capture.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { e.preventDefault(); closeModal(); return; }
+    const code = CODE_MAP[e.code] ?? MEDIA_BY_KEY[e.key];
+    if (code !== undefined) {
+      e.preventDefault();
+      e.stopPropagation();
+      assign(code);
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !modal.classList.contains("hidden")) closeModal();
+  }, true);
+
+  // ---- connection ---------------------------------------------------------
+  async function connect() {
+    connectBtn.disabled = true;
+    setStatus("Connecting…", "busy");
+    try {
+      kbd = await Keyboard.request();
+
+      kbd.device.addEventListener("disconnect", () => {
+        kbd = null;
+        setEnabled(false);
+        setStatus("Disconnected", "");
+        connectBtn.disabled = false;
+        connectBtn.textContent = "Connect";
+      });
+
+      const protocol = await kbd.getProtocol();
+      if (protocol < 0x0009) throw new Error(`Unsupported protocol 0x${protocol.toString(16)}. Flash the Vial firmware.`);
+
+      for (let col = 0; col < 3; col++) {
+        currentKeycodes[col] = await kbd.getKeycode(col);
+        setKeyLabel(col, currentKeycodes[col]);
+      }
+      await syncShortcutKeys();
+
+      const info = await kbd.getLightingInfo();
+      if (info.version !== 1) throw new Error("VialRGB is not available in this firmware.");
+      maxBrightness = info.maxBrightness;
+      brightness.max = String(maxBrightness);
+
+      const state = await kbd.getLightingMode();
+      const effect = modeToEffect(state.mode);
+      effectSelect.value = effect;
+      brightness.value = String(state.v || maxBrightness);
+      brightnessVal.textContent = brightness.value;
+      speed.value = String(state.speed);
+      speedVal.textContent = speed.value;
+      colorInput.value = toHex(hsv255ToRgb(state.h, state.s, 255));
+
+      setEnabled(true);
+      syncControlStates();
+      setStatus("Connected", "on");
+      connectBtn.textContent = "Reconnect";
+      ledNote.textContent = EFFECT_NOTES[effect];
+      ledNote.className = "note";
+    } catch (err) {
+      kbd = null;
+      setEnabled(false);
+      setStatus(err.message.includes("No keyboard selected") ? "Not connected" : "Error", "");
+      if (!err.message.includes("No keyboard selected")) {
+        ledNote.textContent = err.message;
+        ledNote.className = "note err";
+      }
+    } finally {
+      connectBtn.disabled = false;
+    }
+  }
+
+  connectBtn.addEventListener("click", connect);
+
+  populateSelect();
+  updatePlatformUI();
+})();
+</script>
+</body>
+</html>
