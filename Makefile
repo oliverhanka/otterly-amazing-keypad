@@ -7,10 +7,10 @@ build:
 	./scripts/build.sh
 
 flash:
-	./scripts/flash.sh
+	./scripts/flash.sh $(ARGS)
 
 flash-batch:
-	./scripts/flash-batch.sh
+	./scripts/flash-batch.sh $(ARGS)
 
 web:
 	./scripts/web.sh

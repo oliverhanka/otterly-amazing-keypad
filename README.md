@@ -36,27 +36,21 @@ The board has **three keys and three RGB LEDs — it has no rotary encoder.**
 
 ### 1. Flash the prebuilt firmware
 
-A ready-to-flash firmware is included:
+Two ready-to-flash firmwares are included:
 
 ```
-firmware/waveshare_rp2040_keyboard_3_vial.uf2
+firmware/waveshare_rp2040_keyboard_3_vial_mac.uf2   # ⌘⇧M / ⌘⇧O / ⌘⇧H
+firmware/waveshare_rp2040_keyboard_3_vial_win.uf2   # Ctrl+Shift+M / O / H
 ```
 
-Put the board into bootloader mode:
-
-* hold **BOOT**, tap **RESET**, then release both, **or**
-* hold the **left key** while plugging in the USB cable (bootmagic).
-
-A drive called **`RPI-RP2`** appears. Drag the `.uf2` file onto it — the board
-reboots automatically.
-
-Or use the helper script:
+Use the helper script:
 
 ```bash
-./scripts/flash.sh
+./scripts/flash.sh -m      # macOS / MS Teams preset
+./scripts/flash.sh -w      # Windows / MS Teams preset
 ```
 
-`flash.sh` handles both cases automatically:
+`flash.sh` handles:
 
 * a keypad running the **stock Waveshare firmware** — it reboots it into
   BOOTSEL with a 1200-baud touch,
@@ -64,12 +58,21 @@ Or use the helper script:
 
 If the keypad already runs the Vial firmware, the script reports that and exits.
 
+To flash manually, put the board into bootloader mode:
+
+* hold **BOOT**, tap **RESET**, then release both, **or**
+* hold the **left key** while plugging in the USB cable (bootmagic — only on
+  keypads already running the Vial firmware).
+
+A drive called **`RPI-RP2`** appears. Drag the desired `.uf2` onto it.
+
 ### Batch flashing (production)
 
 To flash many keypads with the same firmware:
 
 ```bash
-./scripts/flash-batch.sh 12      # or: make flash-batch
+./scripts/flash-batch.sh -m 12   # macOS preset
+./scripts/flash-batch.sh -w 12   # Windows preset
 ```
 
 Plug in **one keypad at a time**. The script:
@@ -194,12 +197,17 @@ Changes are written to the board immediately.
 
 ## Factory default keymap
 
-```
-[ CTRL ] [ C ] [ V ]
-```
+The prebuilt firmware comes in two variants:
 
-This is only the *initial* layout (see `keymap/keymap.c`). Once you have
-configured the board with Vial, the layout from EEPROM is used.
+| Variant | Left | Middle | Right |
+|---|---|---|---|
+| **macOS** (`-m`) | Mute ⌘⇧M | Camera ⌘⇧O | End call ⌘⇧H |
+| **Windows** (`-w`) | Mute Ctrl+Shift+M | Camera Ctrl+Shift+O | End call Ctrl+Shift+H |
+
+Sources: `keymap/keymap_mac.c` and `keymap/keymap_win.c`.
+`keymap/keymap.c` is the generic `CTRL / C / V` fallback (not built).
+
+Once you configure the board with Vial, the layout from EEPROM is used.
 
 Factory default lighting: **pulsing (breathing), RGB 255:24:0** — set via
 `RGB_MATRIX_DEFAULT_*` in `keymap/config.h`.
@@ -216,20 +224,22 @@ Requirements: `git`, `python3`, Homebrew (macOS) or `gcc-arm-none-eabi`
 
 ```bash
 make setup     # clone vial-qmk + submodules, install QMK CLI & ARM toolchain
-make build     # compile and copy the UF2 to firmware/
-make flash     # wait for the RPI-RP2 drive and copy the firmware
+make build     # build both variants into firmware/
+./scripts/flash.sh -m     # flash the macOS variant
+./scripts/flash.sh -w     # flash the Windows variant
 ```
 
-`make build` copies the contents of `keymap/` into the vial-qmk tree as
-`keyboards/waveshare/rp2040_keyboard_3/keymaps/vial/` before compiling, so
-`keymap/` is the single source of truth in this repo.
+`make build` copies the shared keymap files and the selected variant into the
+vial-qmk tree before compiling, so `keymap/` is the single source of truth.
 
 ### Files
 
 ```
 keyboard/config.h         USB product name ("OTterly amazing keypad")
 keymap/config.h           Vial UID, unlock combo, WS2812 byte order
-keymap/keymap.c           default keymap
+keymap/keymap_mac.c       macOS / MS Teams preset
+keymap/keymap_win.c       Windows / MS Teams preset
+keymap/keymap.c           generic CTRL/C/V fallback (not built)
 keymap/rules.mk           enables VIA/VIAL + RGB matrix + VialRGB
 keymap/vial.json          keyboard definition embedded in the firmware
 web/index.html            simple configurator (keys + LED colour, WebHID)
@@ -242,7 +252,7 @@ vial-qmk/                 cloned QMK fork (created by setup, git-ignored)
 
 ### Changing the default keymap
 
-Edit `keymap/keymap.c` and run `make build && make flash`.
+Edit `keymap/keymap_mac.c` / `keymap/keymap_win.c` and run `make build`.
 
 Example with a second layer (hold the middle key to reach media keys):
 

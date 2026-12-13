@@ -1,15 +1,43 @@
 #!/usr/bin/env bash
 #
-# Flash a single RP2040 keypad.
+# Flash a single RP2040 keypad with the macOS or Windows MS Teams preset.
 #
-# Handles:
-#   * a keypad running the stock Waveshare firmware (1200-baud reset),
-#   * a keypad already in BOOTSEL mode,
-#   * an already-flashed keypad (reports it and exits).
+#   ./scripts/flash.sh -m     macOS   (⌘⇧M mute, ⌘⇧O camera, ⌘⇧H end call)
+#   ./scripts/flash.sh -w     Windows (Ctrl+Shift+M / O / H)
 #
-# For multiple keypads use scripts/flash-batch.sh.
+# Handles a keypad running the stock Waveshare firmware (1200-baud reset),
+# a keypad already in BOOTSEL, and reports an already-flashed keypad.
 #
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-exec "$ROOT/scripts/flash-batch.sh" --single
+
+usage() {
+    cat <<EOF
+Usage: $0 -m|-w
+  -m   macOS firmware    (⌘⇧M mute, ⌘⇧O camera, ⌘⇧H end call)
+  -w   Windows firmware  (Ctrl+Shift+M, Ctrl+Shift+O, Ctrl+Shift+H)
+EOF
+}
+
+UF2=""
+for arg in "$@"; do
+    case "$arg" in
+        -m) UF2="$ROOT/firmware/waveshare_rp2040_keyboard_3_vial_mac.uf2" ;;
+        -w) UF2="$ROOT/firmware/waveshare_rp2040_keyboard_3_vial_win.uf2" ;;
+        *)  echo "Unknown option: $arg"; usage; exit 1 ;;
+    esac
+done
+
+if [ -z "$UF2" ]; then
+    usage
+    exit 1
+fi
+
+if [ ! -f "$UF2" ]; then
+    echo "!! Firmware not found: $UF2"
+    echo "   Run ./scripts/build.sh first."
+    exit 1
+fi
+
+exec "$ROOT/scripts/flash-batch.sh" --single --uf2 "$UF2"
