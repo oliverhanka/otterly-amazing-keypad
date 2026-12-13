@@ -70,7 +70,8 @@ Plug in **one keypad at a time**. The script:
   reboots it into the RP2040 bootloader (1200-baud touch),
 * uses a keypad already in BOOTSEL mode directly,
 * copies the UF2, waits for the reboot, and asks for the next keypad,
-* applies the default LED setting (**pulsing, RGB 255:24:0**) via the Vial raw-HID protocol,
+* applies the default LED setting (**pulsing, RGB 255:24:0**) via the Vial raw-HID protocol
+  (the firmware itself also defaults to this on a fresh EEPROM),
 * skips keypads that already run the Vial firmware,
 * keeps track of bootloader serial numbers to avoid flashing the same board twice.
 
@@ -191,6 +192,9 @@ Changes are written to the board immediately.
 
 This is only the *initial* layout (see `keymap/keymap.c`). Once you have
 configured the board with Vial, the layout from EEPROM is used.
+
+Factory default lighting: **pulsing (breathing), RGB 255:24:0** — set via
+`RGB_MATRIX_DEFAULT_*` in `keymap/config.h`.
 
 The device enumerates as **OTterly amazing keypad** (set via
 `keyboard/config.h` → `PRODUCT`).

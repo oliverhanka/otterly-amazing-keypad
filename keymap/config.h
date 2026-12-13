@@ -23,3 +23,15 @@
  * channels are swapped (orange comes out green).
  */
 #define WS2812_BYTE_ORDER WS2812_BYTE_ORDER_RGB
+
+/*
+ * Factory default lighting: pulsing (breathing) in RGB 255:24:0,
+ * which is HSV 4/255/255. This applies whenever QMK initialises a fresh
+ * EEPROM (e.g. a keypad that has never run this firmware before).
+ */
+#define RGB_MATRIX_DEFAULT_ON true
+#define RGB_MATRIX_DEFAULT_MODE RGB_MATRIX_BREATHING
+#define RGB_MATRIX_DEFAULT_HUE 4
+#define RGB_MATRIX_DEFAULT_SAT 255
+#define RGB_MATRIX_DEFAULT_VAL 255
+#define RGB_MATRIX_DEFAULT_SPD 127
